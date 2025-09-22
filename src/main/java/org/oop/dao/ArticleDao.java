@@ -112,14 +112,14 @@ public class ArticleDao extends Dao implements IArticleDao {
 
     @Override
     public boolean updateArticle(Article article) {
-        String query = "UPDATE articles SET title = ?, content = ?, author_id = ?, WHERE id = ?";
+        String query = "UPDATE articles SET title = ?, content = ?, author_id = ? WHERE id = ?";
         try (Connection connection = getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setString(1, article.getTitle());
             preparedStatement.setString(2, article.getContent());
-            preparedStatement.setLong(3, article.getId());
-            preparedStatement.setLong(4, article.getAuthorId());
+            preparedStatement.setLong(3, article.getAuthorId());
+            preparedStatement.setLong(4, article.getId());
 
             int affectedRows = preparedStatement.executeUpdate();
             return affectedRows > 0;
