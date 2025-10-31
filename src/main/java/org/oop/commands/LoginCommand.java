@@ -1,40 +1,38 @@
 package org.oop.commands;
 
-import org.oop.api.IAuthService;
+import org.oop.App;
 import org.oop.api.ICommand;
 import org.oop.commands.menu.BaseCommand;
 import org.oop.commands.menu.MainMenu;
-import org.oop.di.Injector;
+import org.oop.model.User;
+import org.oop.service.AuthService;
 
 public class LoginCommand extends BaseCommand {
-    private final IAuthService authService;
+    private final AuthService authService;
 
     public LoginCommand() {
-        this.authService = Injector.getInstance().getService(IAuthService.class);
+        this.authService = new AuthService();
     }
 
     @Override
     public ICommand execute() {
-        ioService.printLine(getDescription());
+        ioService.printLine("Авторизация:");
+        String username = ioService.prompt("Логин: ");
+        String password = ioService.prompt("Пароль: ", true);
 
-        String username = ioService.prompt("Введите имя пользователя: ");
-        String password = ioService.prompt("Введите пароль: ");
-
-        try {
-            if (authService.login(username, password)) {
-                ioService.printLine("Авторизация выполнена успешно.");
-            } else {
-                ioService.printLine("Логин или пароль неверны. Попробуйте снова.");
-            }
-            return new MainMenu();
-        } catch (Exception e) {
-            ioService.printLine("Ошибка при авторизации: " + e.getMessage());
-            return new MainMenu();
+        User user = authService.authenticate(username, password);
+        if (user != null) {
+            App.getInstance().setCurrentUser(user);
+            ioService.printLine("Вы успешно вошли в систему.");
+        } else {
+            ioService.printLine("Неверный логин или пароль.");
         }
+
+        return new MainMenu();
     }
 
     @Override
     public String getDescription() {
-        return "Авторизоваться";
+        return "Авторизация";
     }
 }

@@ -1,59 +1,43 @@
 package org.oop.model;
 
+import java.time.LocalDateTime;
+
 public class Article {
-    private Long id;
+    private long id;
     private String title;
     private String content;
-    private Long authorId;
+    private long authorId;
+    private String authorName;
+    private LocalDateTime createdAt;
 
-    // Конструктор по умолчанию
-    public Article() {
-    }
+    public Article() {}
 
-    // Конструктор с параметрами
-    public Article(Long id, String title, String content, Long authorId) {
+    public Article(long id, String title, String content, long authorId, String authorName, LocalDateTime createdAt) {
         this.id = id;
         this.title = title;
         this.content = content;
         this.authorId = authorId;
+        this.authorName = authorName;
+        this.createdAt = createdAt;
     }
 
-    // Геттеры
-    public Long getId() {
-        return this.id;
-    }
+    // Getters and setters
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
 
-    public String getTitle() {
-        return this.title;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 
-    public String getContent() {
-        return this.content;
-    }
+    public String getContent() { return content; }
+    public void setContent(String content) { this.content = content; }
 
-    public Long getAuthorId() {
-        return this.authorId;
-    }
+    public long getAuthorId() { return authorId; }
+    public void setAuthorId(long authorId) { this.authorId = authorId; }
 
-    // Сеттеры
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public String getAuthorName() { return authorName; }
+    public void setAuthorName(String authorName) { this.authorName = authorName; }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public void setAuthorId(Long authorId) {
-        this.authorId = authorId;
-    }
-
-    @Override
-    public String toString() {
-        return "ID: " + id + " | Заголовок: " + title + "\nСодержимое: " + content;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }
+

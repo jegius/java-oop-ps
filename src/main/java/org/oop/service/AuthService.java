@@ -1,66 +1,36 @@
 package org.oop.service;
 
 import org.mindrot.jbcrypt.BCrypt;
-import org.oop.api.IAuthService;
-import org.oop.api.IUserService;
-import org.oop.di.Injector;
-import org.oop.model.Role;
 import org.oop.model.User;
+import org.oop.repository.UserRepository;
 
-public class AuthService implements IAuthService {
-    private final IUserService userService;
-
-    private User loggedInUser;
+public class AuthService {
+    private final UserRepository userRepository;
 
     public AuthService() {
-        this.userService = Injector.getInstance().getService(IUserService.class);
+        this.userRepository = new UserRepository();
     }
 
-    @Override
-    public boolean register(String username, String password, String email) {
-        return userService.register(username, password, email, Role.USER);
-    }
-
-    public boolean isAdministrator() {
-        return isUserLoggedIn() && loggedInUser.getRole().equals(Role.ADMIN);
-    }
-
-    @Override
-    public boolean login(String username, String password) {
-
-        User user = this.userService.getUserByUsername(username);
-
-        if (user != null) {
-            if (BCrypt.checkpw(password, user.getPassword())) {
-                loggedInUser = user;
-                return true;
-            }
+    public User authenticate(String username, String password) {
+        User user = userRepository.findByUsername(username);
+        if (user != null && BCrypt.checkpw(password, user.getPasswordHash())) {
+            return user;
         }
-        return false;
+        return null;
     }
 
-    @Override
-    public long getCurrentUserId() {
-        return loggedInUser != null ? loggedInUser.getId() : -1;
-    }
-
-    @Override
-    public boolean logout() {
-
-        if (isUserLoggedIn()) {
-            loggedInUser = null;
-            return true;
+    public boolean register(String username, String password) {
+        if (userRepository.findByUsername(username) != null) {
+            return false; // User already exists
         }
-        return false;
-    }
 
-    @Override
-    public boolean isUserLoggedIn() {
-        return loggedInUser != null;
-    }
+        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+        User newUser = new User();
+        newUser.setUsername(username);
+        newUser.setPasswordHash(hashedPassword);
+        newUser.setRole("USER");
 
-    @Override
-    public boolean isCurrentUser(User user) {
-        return isUserLoggedIn() && loggedInUser.equals(user);
+        userRepository.save(newUser);
+        return true;
     }
 }
